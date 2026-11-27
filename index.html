@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<title>BCA Life Tracker</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BCA Tracker">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Track and score every week of your 3-year BCA journey.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* palette: midnight navy board with coral and violet ink */
+    --page-bg:#1a1a2e;
+    --card-bg:#16213e;
+    --card-bg-alt:#0f3460;
+    --muted-bg:#212a4a;
+    --fg:#eef1f7;
+    --muted-text:#98a2c3;
+    --accent:#e94560;
+    --accent-soft:#ff7086;
+    --accent2:#7a56b8;
+    --accent2-soft:#a98fe0;
+    --border:#c9cfe0;
+    --shadow: rgba(0,0,0,0.6);
+
+    --wob-a: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    --wob-b: 15px 225px 15px 255px / 225px 15px 255px 15px;
+    --wob-c: 20px 180px 20px 180px / 180px 20px 180px 20px;
+    --wob-cell: 8px 16px 8px 16px / 16px 8px 16px 8px;
+    --wob-cell2: 16px 8px 16px 8px / 8px 16px 8px 16px;
+    --wob-btn: 30px 12px 30px 12px / 12px 30px 12px 30px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--page-bg);
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1.4px, transparent 1.4px);
+    background-size: 22px 22px;
+    color:var(--fg);
+    font-family:'Patrick Hand', cursive;
+    font-size:18px;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.hand-heading{ font-family:'Kalam', cursive; font-weight:700; margin:0; }
+  .wrap{ max-width: 980px; margin:0 auto; padding: 28px 18px 80px; }
+  a{ color:var(--accent2-soft); }
+  button{ font-family:'Patrick Hand', cursive; cursor:pointer; }
+  input[type="date"]{ font-family:'Patrick Hand', cursive; }
+
+  /* ---------- Header ---------- */
+  .site-header{ text-align:center; margin-bottom: 34px; position:relative; color:var(--fg); }
+  .site-header .tag{
+    display:inline-block; background:var(--accent2); color:#fff; border:2px solid var(--border);
+    border-radius: var(--wob-c); padding:3px 16px; font-size:15px; transform: rotate(-2deg);
+    box-shadow: 3px 3px 0px 0px var(--shadow); margin-bottom:14px;
+  }
+  .site-header h1{ font-size: 44px; letter-spacing:0.5px; color:var(--fg); }
+  .site-header .underline-wrap{ position:relative; display:inline-block; }
+  .site-header svg.wavy path{ stroke:var(--accent-soft) !important; }
+  .site-header svg.wavy{ position:absolute; left:0; right:0; bottom:-10px; width:100%; height:14px; }
+  .site-header p.sub{ max-width: 520px; margin: 20px auto 0; font-size:19px; color:var(--muted-text); }
+  @media(min-width:768px){ .site-header h1{ font-size:58px; } }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card-bg); color:var(--fg); border:2px solid var(--border);
+    border-radius: var(--wob-c);
+    box-shadow: 5px 5px 0px 0px var(--shadow);
+    padding: 22px 22px;
+    position:relative;
+  }
+  .card + .card{ margin-top: 26px; }
+  .tape{
+    position:absolute; top:-14px; left:50%; transform: translateX(-50%) rotate(-3deg);
+    width:90px; height:26px; background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .tack{
+    position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+    width:16px; height:16px; border-radius:50%; background:var(--accent);
+    border:2px solid #7a1030; box-shadow: 1px 1px 0 rgba(0,0,0,0.6);
+  }
+
+  /* ---------- Setup ---------- */
+  .setup-grid{ display:grid; gap:18px; }
+  .field label{ display:block; font-size:17px; margin-bottom:6px; }
+  .field .hint{ font-size:14px; color:var(--muted-text); margin-top:4px; }
+  input[type="date"]{
+    width:100%; padding:11px 14px; font-size:18px; color:var(--fg);
+    background:var(--card-bg-alt); border:2px solid var(--border);
+    border-radius: 12px 26px 12px 26px / 26px 12px 26px 12px;
+    outline:none; color-scheme: dark;
+  }
+  input[type="date"]:focus{ border-color: var(--accent2-soft); box-shadow: 0 0 0 3px rgba(122,86,184,0.3); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--card-bg-alt); border: 3px solid var(--border); color:var(--fg);
+    border-radius: var(--wob-btn);
+    padding: 11px 26px; font-size:19px;
+    box-shadow: 4px 4px 0px 0px var(--shadow);
+    transition: transform 100ms ease, box-shadow 100ms ease, background 100ms ease, color 100ms ease;
+    min-height:48px;
+  }
+  .btn:hover{ background:var(--accent); color:#fff; box-shadow: 2px 2px 0px 0px var(--shadow); transform: translate(2px,2px); }
+  .btn:active{ box-shadow:none; transform: translate(4px,4px); }
+  .btn.secondary{ background:var(--muted-bg); }
+  .btn.secondary:hover{ background:var(--accent2); color:#fff; }
+  .btn.small{ padding:7px 16px; font-size:16px; min-height:40px; }
+  .btn.ghost{ background:transparent; box-shadow:none; border-style:dashed; }
+  .btn.ghost:hover{ background:var(--muted-bg); color:var(--fg); box-shadow:none; transform:none; }
+
+  .toggle-row{ text-align:center; margin-top: 4px; }
+  .toggle-link{
+    background:none; border:none; color:var(--accent-soft); font-size:17px;
+    text-decoration: none; border-bottom: 2px dashed var(--accent-soft); padding-bottom:2px;
+  }
+  .toggle-link.on-board{ color:var(--accent-soft); border-bottom-color:var(--accent-soft); }
+  .overrides-panel{ display:none; margin-top:18px; padding-top:18px; border-top:2px dashed var(--muted-bg); }
+  .overrides-panel.open{ display:block; }
+  .overrides-panel .hint{ font-size:14px; color:var(--muted-text); margin-bottom:14px; }
+  .override-grid{ display:grid; grid-template-columns: 1fr; gap:14px; }
+  @media(min-width:640px){ .override-grid{ grid-template-columns: 1fr 1fr; } }
+  .override-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+
+  .setup-actions{ display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:6px;}
+
+  /* ---------- Stats ---------- */
+  .stats-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin: 26px 0; }
+  @media(min-width:768px){ .stats-grid{ grid-template-columns: repeat(4,1fr); } }
+  .stat{
+    background:var(--card-bg); border:2px solid var(--border); text-align:center;
+    padding: 18px 10px; box-shadow: 3px 3px 0px 0px var(--shadow); color:var(--fg);
+  }
+  .stat:nth-child(1){ border-radius: var(--wob-a); transform: rotate(-1.2deg); }
+  .stat:nth-child(2){ border-radius: var(--wob-b); transform: rotate(1deg); }
+  .stat:nth-child(3){ border-radius: var(--wob-c); transform: rotate(-0.8deg); }
+  .stat:nth-child(4){ border-radius: var(--wob-a); transform: rotate(1.4deg); }
+  .stat .num{ font-family:'Kalam',cursive; font-weight:700; font-size:34px; line-height:1; }
+  .stat .lbl{ font-size:15px; margin-top:6px; color:var(--muted-text); }
+  @media(min-width:768px){ .stat .num{ font-size:42px; } }
+
+  /* ---------- Legend ---------- */
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin: 6px 0 28px; font-size:14.5px; color:var(--muted-text); }
+  .legend .item{ display:flex; align-items:center; gap:6px; }
+  .swatch{ width:18px; height:18px; border:2px solid var(--border); border-radius: 4px 10px 4px 10px / 10px 4px 10px 4px; display:inline-block; }
+
+  /* ---------- Semester blocks ---------- */
+  .sem-block{ margin-top: 22px; }
+  .sem-title{ font-size:22px; display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .sem-title .pin{ width:10px; height:10px; border-radius:50%; background:var(--accent2-soft); display:inline-block; }
+  .holiday-block .sem-title .pin{ background:var(--accent-soft); border:2px solid var(--border); width:14px; height:14px; }
+  .week-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+
+  .week-cell{
+    position:relative;
+    width:34px; height:34px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Kalam',cursive; font-weight:700; font-size:14px;
+    border:2px solid var(--border);
+    border-radius: var(--wob-cell);
+    background: rgba(255,255,255,0.06);
+    color:var(--fg);
+    transition: transform 100ms ease, box-shadow 100ms ease;
+    box-shadow: 2px 2px 0px 0px var(--shadow);
+    cursor:pointer;
+  }
+  .week-cell:nth-child(even){ border-radius: var(--wob-cell2); }
+  .week-cell:hover:not(.future){ transform: rotate(-3deg) translate(-1px,-1px); box-shadow: 3px 3px 0px 0px var(--shadow); }
+  .week-cell.future{
+    cursor:default; border-style:dashed; opacity:0.4; box-shadow:none; background:rgba(255,255,255,0.03);
+  }
+  .week-cell.unscored{ background: rgba(255,255,255,0.06); }
+  .week-cell.unscored:after{ content:"?"; color:var(--muted-text); }
+  .week-cell.holiday.unscored{ background: rgba(122,86,184,0.16); }
+  .week-cell.holiday:before{
+    content:""; position:absolute; top:-5px; right:-5px; width:9px; height:9px; border-radius:50%;
+    background:var(--accent2-soft); border:1.5px solid var(--border);
+  }
+  .week-cell.score-1{ background: rgba(233,69,96,0.7); color:#fff; }
+  .week-cell.score-2{ background: rgba(233,69,96,0.3); }
+  .week-cell.score-3{ background: rgba(15,52,96,0.95); color:#fff; }
+  .week-cell.score-4{ background: rgba(122,86,184,0.45); }
+  .week-cell.score-5{ background: rgba(122,86,184,0.85); color:#fff; }
+  .week-cell.today{
+    border-color: var(--accent); border-width:3px;
+    box-shadow: 3px 3px 0px 0px var(--accent);
+    animation: jiggle 2.6s ease-in-out infinite;
+  }
+  .week-cell.today:after{ content: none; }
+  @keyframes jiggle{ 0%,100%{ transform:rotate(-3deg);} 50%{ transform:rotate(3deg);} }
+  .this-week-tag{
+    position:absolute; top:-30px; left:50%; transform:translateX(-50%) rotate(-2deg);
+    background:var(--card-bg); border:2px solid var(--accent); color:var(--accent-soft);
+    font-size:12px; padding:1px 8px; border-radius: 8px 3px 8px 3px; white-space:nowrap;
+  }
+
+  /* ---------- Quote ---------- */
+  .quote-wrap{ display:flex; justify-content:center; margin: 46px 0 10px; }
+  .quote-bubble{
+    max-width: 560px; background:var(--card-bg); border:2px solid var(--border); color:var(--fg);
+    border-radius: 30px 30px 30px 4px / 30px 30px 30px 4px;
+    padding: 24px 26px; box-shadow: 4px 4px 0px 0px var(--shadow);
+    transform: rotate(-1deg); position:relative; text-align:center;
+  }
+  .quote-bubble .mark{ font-family:'Kalam',cursive; font-size:40px; color:var(--accent2-soft); line-height:0.5; }
+  .quote-bubble p{ font-size:19px; margin:8px 0 6px; }
+  .quote-bubble .who{ font-size:15px; color:var(--muted-text); }
+
+  /* ---------- Footer ---------- */
+  .site-footer{ text-align:center; margin-top: 50px; font-size:14.5px; color:var(--muted-text); }
+  .site-footer .tip{
+    display:inline-block; margin-top:10px; padding:8px 16px; background:var(--card-bg-alt); color:var(--fg);
+    border:2px dashed var(--border); border-radius: var(--wob-c); transform:rotate(1deg);
+  }
+  .backup-card{ max-width: 420px; margin: 30px auto 0; text-align:center; }
+  .backup-card .backup-actions{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .backup-card input[type="file"]{ display:none; }
+
+  /* ---------- Save toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform: translateX(-50%) translateY(20px);
+    background:var(--card-bg); color:var(--fg); border:2px solid var(--border);
+    border-radius: var(--wob-btn); padding:8px 20px; font-size:16px;
+    box-shadow: 3px 3px 0px 0px var(--shadow);
+    opacity:0; pointer-events:none; transition: opacity 200ms ease, transform 200ms ease;
+    z-index:60;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(0,0,0,0.6);
+    display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--card-bg); color:var(--fg); border:3px solid var(--border); max-width:460px; width:100%;
+    border-radius: var(--wob-a); padding:28px 26px; box-shadow: 8px 8px 0px 0px var(--shadow);
+    position:relative;
+  }
+  .modal h2{ font-size:24px; text-align:center; }
+  .modal .range{ text-align:center; font-size:15px; color:var(--muted-text); margin-top:2px; }
+  .modal p.q{ text-align:center; font-size:17px; margin:16px 0 18px; }
+  .score-row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+  .score-btn{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    width:66px; padding:10px 4px; border:2px solid var(--border); color:var(--fg);
+    border-radius: var(--wob-btn); background:rgba(255,255,255,0.06); box-shadow: 3px 3px 0px 0px var(--shadow);
+    transition: transform 100ms ease, box-shadow 100ms ease;
+  }
+  .score-btn:hover{ transform: translate(-1px,-2px) rotate(-2deg); box-shadow:4px 5px 0px 0px var(--shadow); }
+  .score-btn .n{ font-family:'Kalam',cursive; font-weight:700; font-size:22px; }
+  .score-btn .l{ font-size:13px; }
+  .score-btn.s1{ background: rgba(233,69,96,0.7); color:#fff; }
+  .score-btn.s2{ background: rgba(233,69,96,0.3); }
+  .score-btn.s3{ background: rgba(15,52,96,0.95); color:#fff; }
+  .score-btn.s4{ background: rgba(122,86,184,0.45); }
+  .score-btn.s5{ background: rgba(122,86,184,0.85); color:#fff; }
+  .modal-actions{ display:flex; justify-content:center; gap:12px; }
+  .modal-close{
+    position:absolute; top:10px; right:14px; background:none; border:none; font-size:22px; color:var(--fg);
+  }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <span class="tag">week by honest week</span>
+    <div class="underline-wrap">
+      <h1>BCA Life Tracker</h1>
+      <svg class="wavy" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M0,8 Q15,0 30,8 T60,8 T90,8 T120,8 T150,8 T180,8 T210,8 T240,8 T270,8 T300,8" fill="none" stroke="#2d5da1" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <p class="sub">Score every week of your three-year BCA, honestly, right after it ends. Nobody else sees this — the record is yours.</p>
+  </header>
+
+  <!-- SETUP CARD -->
+  <section id="setupCard" class="card">
+    <div class="tape"></div>
+    <div class="setup-grid">
+      <div class="field">
+        <label for="startDate">First day of your BCA</label>
+        <input type="date" id="startDate">
+        <div class="hint">All 3 years and 6 semesters are worked out from this one date. You can nudge individual semesters below if your college calendar runs differently.</div>
+      </div>
+      <div class="setup-actions">
+        <button class="btn" id="buildBtn">Build my calendar →</button>
+      </div>
+      <div class="toggle-row">
+        <button class="toggle-link" id="overridesToggle">⚙ adjust individual semester dates</button>
+      </div>
+      <div class="overrides-panel" id="overridesPanel">
+        <div class="hint">Override a semester's start date — leave blank to use the auto-calculated value.</div>
+        <div class="override-grid" id="overrideInputs"></div>
+        <div class="override-actions">
+          <button class="btn small" id="saveOverridesBtn">Save &amp; rebuild</button>
+          <button class="btn small secondary" id="clearOverridesBtn">Clear all overrides</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP (hidden until built) -->
+  <div id="appArea" class="hidden">
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="legend">
+      <span class="item"><span class="swatch" style="background:rgba(233,69,96,0.7)"></span>1 poor</span>
+      <span class="item"><span class="swatch" style="background:rgba(233,69,96,0.3)"></span>2 low</span>
+      <span class="item"><span class="swatch" style="background:rgba(15,52,96,0.95)"></span>3 okay</span>
+      <span class="item"><span class="swatch" style="background:rgba(122,86,184,0.45)"></span>4 good</span>
+      <span class="item"><span class="swatch" style="background:rgba(122,86,184,0.85)"></span>5 great</span>
+      <span class="item"><span class="swatch" style="background:rgba(255,255,255,0.05);border-style:dashed;opacity:.6"></span>not yet happened</span>
+      <span class="item"><span class="swatch" style="border-color:var(--accent)"></span>this week</span>
+    </div>
+
+    <div id="calendar"></div>
+
+    <div class="toggle-row" style="margin-top:22px;">
+      <button class="toggle-link on-board" id="editStartBtn">✎ change start date or overrides</button>
+    </div>
+
+    <div class="quote-wrap">
+      <div class="quote-bubble">
+        <div class="mark">“</div>
+        <p>You won't always stay focused or disciplined. What matters is noticing when you've drifted — and deciding what you do next.</p>
+        <div class="who">— in the spirit of Oliver Burkeman's writing on attention</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card backup-card">
+    <div class="tack"></div>
+    <strong>Backup your progress</strong>
+    <div class="hint" style="margin-top:6px;">Everything autosaves on this device. Download a backup now and then so three years of scores are never one cleared cache away from gone.</div>
+    <div class="backup-actions">
+      <button class="btn small" id="downloadBackupBtn">⬇ Download backup</button>
+      <button class="btn small secondary" id="restoreBackupBtn">⬆ Restore backup</button>
+      <input type="file" id="restoreFileInput" accept="application/json">
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div>Made for your own eyes only — nothing here leaves this device.</div>
+    <div class="tip">📱 Tip: use your browser's "Add to Home Screen" to keep this like an app icon.</div>
+  </footer>
+</div>
+
+<div class="toast" id="saveToast">Progress saved ✓</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h2>Score this week</h2>
+    <div class="range" id="modalRange"></div>
+    <p class="q">How productive and meaningful was this week, in your honest assessment?</p>
+    <div class="score-row" id="scoreRow"></div>
+    <div class="modal-actions">
+      <button class="btn small secondary" id="clearScoreBtn">Clear score</button>
+      <button class="btn small ghost" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'bca-life-tracker-v1';
+
+  var SEMESTERS = [
+    { label: 'Year 1 · Semester 1', weeks: 22 },
+    { label: 'Year 1 · Semester 2', weeks: 22 },
+    { label: 'Year 2 · Semester 3', weeks: 22 },
+    { label: 'Year 2 · Semester 4', weeks: 22 },
+    { label: 'Year 3 · Semester 5', weeks: 22 },
+    { label: 'Year 3 · Semester 6', weeks: 22 }
+  ];
+  // gap (in weeks) taken AFTER semester i, before semester i+1
+  var GAPS = [3, 8, 3, 8, 3];
+
+  var state = loadState();
+  var scheduleCache = null;
+  var activeWeekKey = null;
+
+  // ---------- date helpers ----------
+  function localMidnight(y,m,d){ return new Date(y, m, d); }
+  function parseDateStr(str){
+    var parts = str.split('-');
+    return localMidnight(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
+  }
+  function addDays(date, days){
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+  function dateKey(date){
+    var y = date.getFullYear();
+    var m = String(date.getMonth()+1).padStart(2,'0');
+    var d = String(date.getDate()).padStart(2,'0');
+    return y+'-'+m+'-'+d;
+  }
+  function fmt(date){
+    return date.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+  }
+  function today(){ var t = new Date(); return localMidnight(t.getFullYear(), t.getMonth(), t.getDate()); }
+
+  // ---------- storage ----------
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ /* storage unavailable (e.g. inside a sandboxed preview) — fall back to in-memory */ }
+    return { startDate:null, overrides:[null,null,null,null,null,null], scores:{} };
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); showToast('Progress saved ✓'); }
+    catch(e){ showToast('Saved for this session (storage blocked here)'); }
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    var el = document.getElementById('saveToast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+  }
+
+  function downloadBackup(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var stamp = dateKey(today());
+    a.href = url;
+    a.download = 'bca-life-tracker-backup-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function restoreBackup(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(reader.result);
+        if(!parsed || typeof parsed !== 'object' || !('scores' in parsed)){
+          alert('That file doesn\'t look like a BCA Life Tracker backup.');
+          return;
+        }
+        state = {
+          startDate: parsed.startDate || null,
+          overrides: parsed.overrides || [null,null,null,null,null,null],
+          scores: parsed.scores || {}
+        };
+        saveState();
+        if(state.startDate) document.getElementById('startDate').value = state.startDate;
+        renderOverrideInputs();
+        renderAll();
+        showToast('Backup restored ✓');
+      }catch(e){
+        alert('Could not read that backup file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- schedule builder ----------
+  function buildSchedule(){
+    if(!state.startDate) return null;
+    var start = parseDateStr(state.startDate);
+    var blocks = [];
+    var allWeeks = [];
+    var cursor = start;
+
+    for(var i=0;i<SEMESTERS.length;i++){
+      var ov = state.overrides[i];
+      var semStart = ov ? parseDateStr(ov) : cursor;
+
+      if(semStart > cursor){
+        var holidayWeeks = [];
+        var hd = cursor;
+        while(hd < semStart){
+          var w = { date: hd, type:'holiday', key: dateKey(hd) };
+          holidayWeeks.push(w);
+          allWeeks.push(w);
+          hd = addDays(hd, 7);
+        }
+        if(holidayWeeks.length){
+          blocks.push({ kind:'holiday', label:'Holiday break', weeks: holidayWeeks });
+        }
+      }
+
+      var semWeeks = [];
+      var wd = semStart;
+      for(var wcount=0; wcount<SEMESTERS[i].weeks; wcount++){
+        var sw = { date: wd, type:'semester', key: dateKey(wd), semIndex:i };
+        semWeeks.push(sw);
+        allWeeks.push(sw);
+        wd = addDays(wd, 7);
+      }
+      blocks.push({ kind:'semester', label: SEMESTERS[i].label, weeks: semWeeks });
+
+      if(i < SEMESTERS.length - 1){
+        cursor = addDays(wd, GAPS[i]*7);
+      } else {
+        cursor = wd;
+      }
+    }
+    return { blocks: blocks, allWeeks: allWeeks, totalWeeks: allWeeks.length };
+  }
+
+  function computeStats(sched){
+    var t = today();
+    var elapsed = 0, scored = 0, sum = 0;
+    sched.allWeeks.forEach(function(w){
+      if(w.date <= t) elapsed++;
+      var s = state.scores[w.key];
+      if(s){ scored++; sum += s; }
+    });
+    var remaining = Math.max(0, sched.totalWeeks - elapsed);
+    var avg = scored ? (sum/scored) : null;
+    return { elapsed: elapsed, scored: scored, avg: avg, remaining: remaining };
+  }
+
+  // ---------- rendering ----------
+  function renderOverrideInputs(){
+    var wrap = document.getElementById('overrideInputs');
+    wrap.innerHTML = '';
+    SEMESTERS.forEach(function(sem, i){
+      var field = document.createElement('div');
+      field.className = 'field';
+      var label = document.createElement('label');
+      label.textContent = sem.label;
+      label.setAttribute('for','ov-'+i);
+      var input = document.createElement('input');
+      input.type = 'date';
+      input.id = 'ov-'+i;
+      input.value = state.overrides[i] || '';
+      field.appendChild(label);
+      field.appendChild(input);
+      wrap.appendChild(field);
+    });
+  }
+
+  function renderStats(sched){
+    var stats = computeStats(sched);
+    var grid = document.getElementById('statsGrid');
+    grid.innerHTML =
+      statCard(stats.elapsed, 'weeks elapsed') +
+      statCard(stats.scored, 'weeks scored') +
+      statCard(stats.avg !== null ? stats.avg.toFixed(1) : '—', 'average score') +
+      statCard(stats.remaining, 'weeks remaining');
+  }
+  function statCard(num, label){
+    return '<div class="stat"><div class="num">'+num+'</div><div class="lbl">'+label+'</div></div>';
+  }
+
+  function renderCalendar(sched){
+    var t = today();
+    var container = document.getElementById('calendar');
+    container.innerHTML = '';
+
+    sched.blocks.forEach(function(block, bIndex){
+      var section = document.createElement('div');
+      section.className = 'sem-block card' + (block.kind === 'holiday' ? ' holiday-block' : '');
+
+      var title = document.createElement('div');
+      title.className = 'sem-title';
+      title.innerHTML = '<span class="pin"></span> ' + block.label;
+      section.appendChild(title);
+
+      var grid = document.createElement('div');
+      grid.className = 'week-grid';
+
+      block.weeks.forEach(function(w){
+        var cell = document.createElement('div');
+        cell.className = 'week-cell';
+        if(w.type === 'holiday') cell.className += ' holiday';
+
+        var isFuture = w.date > t;
+        var score = state.scores[w.key];
+
+        if(isFuture){
+          cell.className += ' future';
+          cell.textContent = '';
+        } else if(score){
+          cell.className += ' score-' + score;
+          cell.textContent = score;
+        } else {
+          cell.className += ' unscored';
+        }
+
+        if(isCurrentWeek(w.date, t)){
+          cell.className += ' today';
+          var tag = document.createElement('span');
+          tag.className = 'this-week-tag';
+          tag.textContent = 'this week';
+          cell.appendChild(tag);
+        }
+
+        if(!isFuture){
+          cell.title = fmt(w.date) + ' – ' + fmt(addDays(w.date,6));
+          cell.addEventListener('click', function(){ openModal(w.key, w.date); });
+        } else {
+          cell.title = 'This week hasn\'t happened yet';
+        }
+
+        grid.appendChild(cell);
+      });
+
+      section.appendChild(grid);
+      container.appendChild(section);
+    });
+  }
+  function isCurrentWeek(weekDate, t){
+    return weekDate <= t && addDays(weekDate,7) > t;
+  }
+  function renderAll(){
+    scheduleCache = buildSchedule();
+    if(!scheduleCache){
+      document.getElementById('appArea').classList.add('hidden');
+      return;
+    }
+    document.getElementById('appArea').classList.remove('hidden');
+    renderStats(scheduleCache);
+    renderCalendar(scheduleCache);
+  }
+
+  // ---------- modal ----------
+  var SCORE_LABELS = ['', 'poor', 'low', 'okay', 'good', 'great'];
+  function buildScoreRow(){
+    var row = document.getElementById('scoreRow');
+    row.innerHTML = '';
+    for(var s=1; s<=5; s++){
+      (function(s){
+        var btn = document.createElement('button');
+        btn.className = 'score-btn s' + s;
+        btn.innerHTML = '<span class="n">'+s+'</span><span class="l">'+SCORE_LABELS[s]+'</span>';
+        btn.addEventListener('click', function(){
+          state.scores[activeWeekKey] = s;
+          saveState();
+          closeModal();
+          renderAll();
+        });
+        row.appendChild(btn);
+      })(s);
+    }
+  }
+  function openModal(key, date){
+    activeWeekKey = key;
+    document.getElementById('modalRange').textContent = fmt(date) + ' – ' + fmt(addDays(date,6));
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal(){
+    document.getElementById('modalOverlay').classList.remove('open');
+    activeWeekKey = null;
+  }
+
+  // ---------- wiring ----------
+  function init(){
+    buildScoreRow();
+    renderOverrideInputs();
+
+    if(state.startDate){
+      document.getElementById('startDate').value = state.startDate;
+      renderAll();
+    }
+
+    document.getElementById('buildBtn').addEventListener('click', function(){
+      var val = document.getElementById('startDate').value;
+      if(!val){ alert('Pick the first day of your BCA to build your calendar.'); return; }
+      state.startDate = val;
+      saveState();
+      renderAll();
+      var appArea = document.getElementById('appArea');
+      if(!appArea.classList.contains('hidden')){
+        appArea.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    });
+
+    document.getElementById('overridesToggle').addEventListener('click', function(){
+      document.getElementById('overridesPanel').classList.toggle('open');
+    });
+
+    document.getElementById('saveOverridesBtn').addEventListener('click', function(){
+      var newOverrides = [];
+      for(var i=0;i<SEMESTERS.length;i++){
+        var v = document.getElementById('ov-'+i).value;
+        newOverrides.push(v || null);
+      }
+      state.overrides = newOverrides;
+      saveState();
+      if(state.startDate){ renderAll(); }
+    });
+
+    document.getElementById('clearOverridesBtn').addEventListener('click', function(){
+      state.overrides = [null,null,null,null,null,null];
+      saveState();
+      renderOverrideInputs();
+      if(state.startDate){ renderAll(); }
+    });
+
+    document.getElementById('editStartBtn').addEventListener('click', function(){
+      document.getElementById('setupCard').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+
+    document.getElementById('downloadBackupBtn').addEventListener('click', downloadBackup);
+    document.getElementById('restoreBackupBtn').addEventListener('click', function(){
+      document.getElementById('restoreFileInput').click();
+    });
+    document.getElementById('restoreFileInput').addEventListener('change', function(e){
+      var file = e.target.files && e.target.files[0];
+      if(file) restoreBackup(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e){
+      if(e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') closeModal();
+    });
+    document.getElementById('clearScoreBtn').addEventListener('click', function(){
+      if(activeWeekKey){
+        delete state.scores[activeWeekKey];
+        saveState();
+        closeModal();
+        renderAll();
+      }
+    });
+  }
+
+  init();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./service-worker.js').catch(function(){
+        /* fine on file:// or hosts without HTTPS — the app still works without offline caching */
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
